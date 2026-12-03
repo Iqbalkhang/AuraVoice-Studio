@@ -1,0 +1,17 @@
+# Render deploy config — free tier, Docker runtime.
+# Create the service from this repo in the Render dashboard (New + > Web Service,
+# pick this repo, runtime Docker). Render will prompt for the two values below.
+services:
+  - type: web
+    name: auravoice-studio
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false # paste your Gemini API key in the dashboard (aistudio.google.com/apikey)
+      - key: APP_PASSWORD
+        sync: false # password visitors must enter to open the studio (protects your Gemini quota)
+      - key: NODE_ENV
+        value: production

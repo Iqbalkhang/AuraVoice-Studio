@@ -43,9 +43,28 @@ function parseCleanErrorMessage(raw: string): string {
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
+
+  // Optional password gate for public deploys (set APP_PASSWORD env var).
+  // When set, every route requires HTTP Basic Auth with that password.
+  // Local use without the var is unchanged.
+  const APP_PASSWORD = process.env.APP_PASSWORD;
+  if (APP_PASSWORD) {
+    app.use((req, res, next) => {
+      if (req.path === "/health") return next();
+      const auth = req.headers.authorization || "";
+      const token = auth.startsWith("Basic ") ? auth.slice(6) : "";
+      const supplied = Buffer.from(token, "base64").toString().split(":").pop() || "";
+      if (supplied === APP_PASSWORD) return next();
+      res.setHeader("WWW-Authenticate", 'Basic realm="AuraVoice"');
+      return res.status(401).send("Login required");
+    });
+  }
 
   app.use(express.json({ limit: '50mb' }));
+
+  // Health endpoint (public — used by hosting health checks, bypasses the password gate)
+  app.get("/health", (req, res) => res.json({ ok: true }));
 
   // API route for Audio Conversion (WAV to MP3/AAC)
   app.post("/api/convert-audio", async (req, res) => {
