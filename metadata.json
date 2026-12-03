@@ -1,0 +1,6 @@
+{
+  "name": "AuraVoice Studio",
+  "description": "An AI-powered podcast and multi-speaker speech generation studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
